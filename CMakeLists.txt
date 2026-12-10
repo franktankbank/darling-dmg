@@ -101,6 +101,7 @@ add_library(dmg SHARED
 	src/HFSExtentsOverflowBTree.cpp
 	src/HFSAttributeBTree.cpp
 
+	src/DMGExtractor.cpp
 	src/DMGDisk.cpp
 	src/DMGPartition.cpp
 	src/DMGDecompressor.cpp
@@ -120,19 +121,19 @@ add_library(dmg SHARED
 	src/LicenseAgreement.cpp
 	src/MountPointName.cpp
 )
-target_compile_features(dmg PRIVATE cxx_std_11)
+target_compile_features(dmg PRIVATE cxx_std_17)
 target_link_libraries(dmg -licuuc -lz -lbz2 ${LIBXML2_LIBRARY})
 install(TARGETS dmg DESTINATION lib)
 
 add_executable(darling-dmg
-	src/main-fuse.cpp
+	src/main-extract.cpp
 )
 
 SET(CMAKE_INSTALL_RPATH "${CMAKE_INSTALL_PREFIX}/lib")
 SET(CMAKE_BUILD_WITH_INSTALL_RPATH TRUE)
 SET(CMAKE_INSTALL_RPATH_USE_LINK_PATH TRUE)
 
-target_link_libraries(darling-dmg -lfuse dmg)
+target_link_libraries(darling-dmg dmg)
 install(TARGETS darling-dmg RUNTIME DESTINATION bin)
 
 # This is used in Darling build.
