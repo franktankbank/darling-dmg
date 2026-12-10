@@ -47,12 +47,6 @@ On Alpine Linux:
 sudo apk add fuse-dev bzip2-dev icu-dev libxml2-dev zlib-dev pkgconf
 ```
 
-## Usage
-
-```
-darling-dmg <file-to-mount> <where-to-mount> [FUSE arguments]
-```
-
 ### Accessing resource forks
 
 Resource forks are available via xattrs (extended attributes) or preferably under the name ````/original/filename#..namedfork#rsrc````.

@@ -6,40 +6,6 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 project(darling-dmg CXX)
 
-set(dmg_sources
-	src/unichar.cpp
-	src/Reader.cpp
-	src/FileReader.cpp
-	src/HFSVolume.cpp
-	src/AppleDisk.cpp
-	src/SubReader.cpp
-	src/HFSBTree.cpp
-	src/HFSFork.cpp
-	src/HFSCatalogBTree.cpp
-	src/HFSExtentsOverflowBTree.cpp
-	src/HFSAttributeBTree.cpp
-
-	src/DMGDisk.cpp
-	src/DMGPartition.cpp
-	src/DMGDecompressor.cpp
-	src/adc.cpp
-	src/HFSZlibReader.cpp
-	src/MemoryReader.cpp
-
-	src/GPTDisk.cpp
-
-	src/MacBinary.cpp
-	src/ResourceFork.cpp
-	src/CacheZone.cpp
-	src/CachedReader.cpp
-
-	src/HFSHighLevelVolume.cpp
-	src/DiskImage.cpp
-	src/LicenseAgreement.cpp
-	src/MountPointName.cpp
-)
-
-
 # This part of CMakeLists.txt is for when building darling-dmg
 # as a standalone FUSE module outside of Darling.
 set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH}
@@ -123,13 +89,6 @@ target_compile_features(dmg PRIVATE cxx_std_17)
 target_link_libraries(dmg -licuuc -lz -lbz2 ${LIBXML2_LIBRARY})
 install(TARGETS dmg DESTINATION lib)
 
-add_executable(darling-dmg
-	src/main-extract.cpp
-)
-
 SET(CMAKE_INSTALL_RPATH "${CMAKE_INSTALL_PREFIX}/lib")
 SET(CMAKE_BUILD_WITH_INSTALL_RPATH TRUE)
 SET(CMAKE_INSTALL_RPATH_USE_LINK_PATH TRUE)
-
-target_link_libraries(darling-dmg dmg)
-install(TARGETS darling-dmg RUNTIME DESTINATION bin)
