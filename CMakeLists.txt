@@ -23,7 +23,7 @@ set(dmg_sources
 	src/MemoryReader.cpp
 
 	src/GPTDisk.cpp
-	
+
 	src/MacBinary.cpp
 	src/ResourceFork.cpp
 	src/CacheZone.cpp
@@ -105,7 +105,7 @@ add_library(dmg SHARED
 	src/MemoryReader.cpp
 
 	src/GPTDisk.cpp
-	
+
 	src/MacBinary.cpp
 	src/ResourceFork.cpp
 	src/CacheZone.cpp
@@ -117,7 +117,7 @@ add_library(dmg SHARED
 	src/MountPointName.cpp
 )
 target_compile_features(dmg PRIVATE cxx_std_11)
-target_link_libraries(dmg -licuuc -lcrypto -lz -lbz2 ${LIBXML2_LIBRARY})
+target_link_libraries(dmg -licuuc -lz -lbz2 ${LIBXML2_LIBRARY})
 install(TARGETS dmg DESTINATION lib)
 
 add_executable(darling-dmg
@@ -125,7 +125,7 @@ add_executable(darling-dmg
 )
 
 SET(CMAKE_INSTALL_RPATH "${CMAKE_INSTALL_PREFIX}/lib")
-SET(CMAKE_BUILD_WITH_INSTALL_RPATH TRUE) 
+SET(CMAKE_BUILD_WITH_INSTALL_RPATH TRUE)
 SET(CMAKE_INSTALL_RPATH_USE_LINK_PATH TRUE)
 
 target_link_libraries(darling-dmg -lfuse dmg)

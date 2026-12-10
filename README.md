@@ -21,7 +21,6 @@ Read only access only.
 | GCC/Clang  | >5 (GCC), >3 (Clang) | Compiler with C++11 support        |
 | CMake      | 3.10                 | Build system                       |
 | pkg-config |                      | Library-agnostic package detection |
-| OpenSSL    |                      | Base64 decoding                    |
 | Bzip2      |                      | Decompression                      |
 | Zlib       |                      | Decompression                      |
 | FUSE       | 2.x (not 3.x)        | Userspace filesystem support       |
@@ -33,19 +32,19 @@ Read only access only.
 On Fedora (and derivatives):
 
 ```bash
-sudo dnf install fuse-devel bzip2-devel libicu-devel libxml2-devel openssl-devel zlib-devel pkgconf
+sudo dnf install fuse-devel bzip2-devel libicu-devel libxml2-devel zlib-devel pkgconf
 ```
 
 On Debian (and derivatives):
 
 ```bash
-sudo apt-get install libfuse-dev libbz2-dev libicu-dev libxml2-dev libssl-dev libz-dev pkg-config
+sudo apt-get install libfuse-dev libbz2-dev libicu-dev libxml2-dev libz-dev pkg-config
 ```
 
 On Alpine Linux:
 
 ```bash
-sudo apk add fuse-dev bzip2-dev icu-dev libxml2-dev openssl-dev zlib-dev pkgconf
+sudo apk add fuse-dev bzip2-dev icu-dev libxml2-dev zlib-dev pkgconf
 ```
 
 ## Usage
@@ -61,4 +60,3 @@ Resource forks are available via xattrs (extended attributes) or preferably unde
 ### Reusability
 
 Some people have had success with using darling-dmg as a library for their own use.
-
