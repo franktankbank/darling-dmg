@@ -3,6 +3,7 @@
 #include "be.h"
 #include <iostream>
 #include <cstring>
+#include <ctype.h>
 #include <memory>
 #include <sstream>
 #include "DMGPartition.h"
@@ -27,7 +28,7 @@ DMGDisk::DMGDisk(std::shared_ptr<Reader> reader)
 
 	if (be(m_udif.fUDIFSignature) != UDIF_SIGNATURE)
 		throw io_error("Invalid KOLY block signature");
-	
+
 	loadKoly(m_udif);
 }
 
@@ -70,11 +71,11 @@ void DMGDisk::loadKoly(const UDIFResourceFile& koly)
 
 	if (xpathObj && xpathObj->nodesetval)
 		simpleWayOK = loadPartitionElements(xpathContext, xpathObj->nodesetval);
-	
+
 	xmlXPathFreeObject(xpathObj);
 	xmlXPathFreeContext(xpathContext);
 //#else
-	
+
 	if (!simpleWayOK)
 	{
 		std::shared_ptr<Reader> rm1, r1;
@@ -100,7 +101,7 @@ void DMGDisk::loadKoly(const UDIFResourceFile& koly)
 			m_partitions = pdisk->partitions();
 
 			delete pdisk;
-		}	
+		}
 	}
 //#endif
 }
@@ -130,9 +131,9 @@ bool DMGDisk::loadPartitionElements(xmlXPathContextPtr xpathContext, xmlNodeSetP
 
 		if (!xpathObj || !xpathObj->stringval)
 			throw io_error("Invalid XML data, partition Name key not found");
-		
+
 		table = loadBLKXTableForPartition(i);
-		
+
 		if (table)
 		{
 			part.offset = be(table->firstSectorNumber) * 512;
@@ -146,7 +147,7 @@ bool DMGDisk::loadPartitionElements(xmlXPathContextPtr xpathContext, xmlNodeSetP
 		xmlXPathFreeObject(xpathObj);
 		//delete table;
 	}
-	
+
 	return true;
 }
 
@@ -172,10 +173,10 @@ bool DMGDisk::parseNameAndType(const std::string& nameAndType, std::string& name
 
 	type = nameAndType.substr(paren+1, (colon - paren) - 1);
 	space = type.rfind(' ');
-	
+
 	if (space != std::string::npos && space == type.length()-1)
 		type.resize(type.length() - 1); // remove space at the end
-	
+
 	return true;
 }
 
@@ -210,8 +211,12 @@ BLKXTable* DMGDisk::loadBLKXTableForPartition(int index)
 
 	xmlXPathFreeObject(xpathObj);
 	xmlXPathFreeContext(xpathContext);
-	
+
 	return rv;
+}
+
+static inline bool is_base64(uint8_t c) {
+	return (isalnum(c) || (c == '+') || (c == '/'));
 }
 
 bool DMGDisk::resource(const std::string& type, int id, std::vector<uint8_t>& data)
@@ -241,39 +246,64 @@ bool DMGDisk::resource(const std::string& type, int id, std::vector<uint8_t>& da
 // Base64 (RFC 4648) as plists store <data>: whitespace anywhere is ignored, '=' padding ends the data.
 bool DMGDisk::base64Decode(const std::string& input, std::vector<uint8_t>& output)
 {
-	uint32_t bits = 0;
-	int bitCount = 0;
+	static const std::string base64_chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 
-	output.clear();
-	for (char c : input)
+	const int in_len_const = input.size();
+	int in_len = input.size();
+	int i = 0;
+	int j = 0;
+	int in_ = 0;
+	uint8_t char_array_4[4], char_array_3[3];
+
+	while (in_len-- && (input[in_] != '='))
 	{
-		int value;
-		if (c >= 'A' && c <= 'Z')
-			value = c - 'A';
-		else if (c >= 'a' && c <= 'z')
-			value = c - 'a' + 26;
-		else if (c >= '0' && c <= '9')
-			value = c - '0' + 52;
-		else if (c == '+')
-			value = 62;
-		else if (c == '/')
-			value = 63;
-		else if (c == '=')
-			break;
-		else if (c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\f' || c == '\v')
-			continue;
-		else
-			return false;
-
-		bits = (bits << 6) | value;
-		bitCount += 6;
-		if (bitCount >= 8)
+		while (!is_base64(input[in_])) // this loop skips non base64 characters
 		{
-			bitCount -= 8;
-			output.push_back(uint8_t(bits >> bitCount));
+			if (in_ < in_len_const - 1)
+			{
+				in_++;
+				continue;
+			}
+			else
+				break;
+		}
+
+		if (in_ == in_len_const - 1)
+			break;
+
+		char_array_4[i++] = input[in_]; in_++;
+		if (i == 4)
+		{
+			for (i = 0; i < 4; i++)
+				char_array_4[i] = base64_chars.find(char_array_4[i]);
+
+			char_array_3[0] = (char_array_4[0] << 2) + ((char_array_4[1] & 0x30) >> 4);
+			char_array_3[1] = ((char_array_4[1] & 0xf) << 4) + ((char_array_4[2] & 0x3c) >> 2);
+			char_array_3[2] = ((char_array_4[2] & 0x3) << 6) + char_array_4[3];
+
+			for (i = 0; (i < 3); i++)
+				output.push_back(char_array_3[i]);
+			i = 0;
 		}
 	}
-	return true;
+
+	if (i)
+	{
+		for (j = i; j < 4; j++)
+			char_array_4[j] = 0;
+
+		for (j = 0; j < 4; j++)
+			char_array_4[j] = base64_chars.find(char_array_4[j]);
+
+		char_array_3[0] = (char_array_4[0] << 2) + ((char_array_4[1] & 0x30) >> 4);
+		char_array_3[1] = ((char_array_4[1] & 0xf) << 4) + ((char_array_4[2] & 0x3c) >> 2);
+		char_array_3[2] = ((char_array_4[2] & 0x3) << 6) + char_array_4[3];
+
+		for (j = 0; (j < i - 1); j++)
+			output.push_back(char_array_3[j]);
+	}
+
+	return (output.size() > 0);
 }
 
 std::shared_ptr<Reader> DMGDisk::readerForPartition(int index)
@@ -284,10 +314,10 @@ std::shared_ptr<Reader> DMGDisk::readerForPartition(int index)
 	for (int i = -1; i <= lastTableID; i++)
 	{
 		BLKXTable* table = loadBLKXTableForPartition(i);
-		
+
 		if (!table)
 			continue;
-		
+
 		if (be(table->firstSectorNumber)*512 == m_partitions[index].offset)
 		{
 			std::stringstream partName;
@@ -310,7 +340,7 @@ std::shared_ptr<Reader> DMGDisk::readerForPartition(int index)
 						);
 			}
 		}
-		
+
 		operator delete(table); // allocated with operator new(size) in loadBLKXTableForPartition
 	}
 
