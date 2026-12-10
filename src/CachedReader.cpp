@@ -10,8 +10,8 @@
 // The most that nonCachedRead() combines from adjacent advised blocks into one read of the backing reader
 static const uint64_t MAX_MERGED_READ = 1024*1024;
 
-CachedReader::CachedReader(std::shared_ptr<Reader> reader, CacheZone* zone, const std::string& tag)
-: m_reader(reader), m_zone(zone), m_tag(zone->tagId(tag))
+CachedReader::CachedReader(std::shared_ptr<Reader> reader, std::shared_ptr<CacheZone> zone, const std::string& tag)
+: m_reader(reader), m_zone(zone), m_tag(tag)
 {
 }
 
@@ -20,46 +20,46 @@ int32_t CachedReader::read(void* buf, int32_t count, uint64_t offset)
 #ifndef NO_CACHE
 	int32_t done = 0; // from 0 till count
 	int32_t lastFetchPos = 0; // pos from 0 till count
-	
+
 #ifdef DEBUG
 	std::cout << "CachedReader::read(): offset=" << offset << ", count=" << count << std::endl;
 #endif
 
 	if (count+offset > length())
 		count = length() - offset;
-	
+
 	while (done < count)
 	{
 		int32_t thistime = std::min<int32_t>(count - done, CacheZone::BLOCK_SIZE);
 		uint64_t blockNumber = (offset+done) / CacheZone::BLOCK_SIZE;
 		uint64_t blockOffset = 0;
 		size_t fromCache;
-		
+
 		if (done == 0) // this may also happen when cache doesn't contain a full block, but not on a R/O filesystem
 			blockOffset = offset % CacheZone::BLOCK_SIZE;
-		
+
 		thistime = std::min<int32_t>(thistime, CacheZone::BLOCK_SIZE - blockOffset);
 		if (thistime == 0)
 			throw std::logic_error("Internal error: thistime == 0");
-		
+
 		fromCache = m_zone->get(m_tag, blockNumber, ((uint8_t*) buf) + done, blockOffset, thistime);
-		
+
 		// Something was retrieved from cache
 		if (fromCache > 0)
 		{
 			// Fetch all previous data from lastFetchPos till (offset+done) from backing store
 			const int32_t toRead = done - lastFetchPos;
 			const uint64_t pos = offset + lastFetchPos;
-			
+
 			if (toRead > 0)
 			{
 				// Perform non-cached read, while saving everything read into the cache
 				nonCachedRead(((char*) buf) + lastFetchPos, toRead, pos);
 			}
-			
+
 			// We move lastFetchPos past the current cached read
 			lastFetchPos = done+thistime;
-			
+
 			done += fromCache;
 		}
 		else
@@ -69,16 +69,16 @@ int32_t CachedReader::read(void* buf, int32_t count, uint64_t offset)
 			done += thistime;
 		}
 	}
-	
+
 	if (lastFetchPos < count)
 	{
 		// Uncached blocks at the end of the requested range
 		const int32_t toRead = done - lastFetchPos;
 		const uint64_t pos = offset + lastFetchPos;
-		
+
 		nonCachedRead(((char*) buf) + lastFetchPos, toRead, pos);
 	}
-	
+
 	return done;
 #else
 	return m_reader->read(buf, count, offset);
