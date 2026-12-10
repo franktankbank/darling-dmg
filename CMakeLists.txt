@@ -6,13 +6,8 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 project(darling-dmg CXX)
 
-# This part of CMakeLists.txt is for when building darling-dmg
-# as a standalone FUSE module outside of Darling.
 set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH}
 	"${CMAKE_CURRENT_SOURCE_DIR}/cmake_modules/")
-
-add_definitions(-D_FILE_OFFSET_BITS=64)
-SET(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -ggdb -O0")
 
 include(FindLibXml2)
 

@@ -23,7 +23,6 @@ Read only access only.
 | pkg-config |                      | Library-agnostic package detection |
 | Bzip2      |                      | Decompression                      |
 | Zlib       |                      | Decompression                      |
-| FUSE       | 2.x (not 3.x)        | Userspace filesystem support       |
 | libicu     |                      | Unicode support                    |
 | libxml2    |                      | XML (property list) parsing        |
 
@@ -32,19 +31,19 @@ Read only access only.
 On Fedora (and derivatives):
 
 ```bash
-sudo dnf install fuse-devel bzip2-devel libicu-devel libxml2-devel zlib-devel pkgconf
+sudo dnf install bzip2-devel libicu-devel libxml2-devel zlib-devel pkgconf
 ```
 
 On Debian (and derivatives):
 
 ```bash
-sudo apt-get install libfuse-dev libbz2-dev libicu-dev libxml2-dev libz-dev pkg-config
+sudo apt-get install libbz2-dev libicu-dev libxml2-dev libz-dev pkg-config
 ```
 
 On Alpine Linux:
 
 ```bash
-sudo apk add fuse-dev bzip2-dev icu-dev libxml2-dev zlib-dev pkgconf
+sudo apk add bzip2-dev icu-dev libxml2-dev zlib-dev pkgconf
 ```
 
 ### Accessing resource forks
